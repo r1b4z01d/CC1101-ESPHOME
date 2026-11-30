@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+# Seller product photos: kept locally, not published
+reference-photos/

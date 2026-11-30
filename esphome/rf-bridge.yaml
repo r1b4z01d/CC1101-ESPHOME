@@ -1,0 +1,65 @@
+# CC1101 on a D1 Mini ESP32 - sniff and replay 433 MHz remotes.
+# Wiring: see ../wiring/cc1101-esp32-wiring.png
+esphome:
+  name: rf-bridge
+
+esp32:
+  board: wemos_d1_mini32
+
+logger:
+api:
+ota:
+  - platform: esphome
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+spi:
+  clk_pin: GPIO18
+  mosi_pin: GPIO23
+  miso_pin: GPIO19
+
+cc1101:
+  cs_pin: GPIO5
+  frequency: 433.92MHz
+
+remote_receiver:
+  pin: GPIO33            # GDO2
+  dump:
+    - rc_switch          # switch to "raw" if nothing decodes
+  tolerance: 50%
+  filter: 250us
+  idle: 4ms
+  buffer_size: 2kb
+
+remote_transmitter:
+  pin: GPIO26            # GDO0
+  carrier_duty_percent: 100%
+  on_transmit:
+    then:
+      - cc1101.begin_tx
+  on_complete:
+    then:
+      - cc1101.begin_rx
+
+# Example: replay a learned code (replace code/protocol with values from the log)
+# button:
+#   - platform: template
+#     name: "Fan Light"
+#     on_press:
+#       - remote_transmitter.transmit_rc_switch_raw:
+#           code: '010100010101010100110000'
+#           protocol: 1
+#           repeat:
+#             times: 8
+#             wait_time: 0s
+
+# Example: react to a physical remote press
+# binary_sensor:
+#   - platform: remote_receiver
+#     name: "Remote Button A"
+#     rc_switch_raw:
+#       code: '010100010101010100110000'
+#       protocol: 1
+#     filter:
+#       - delayed_off: 500ms
